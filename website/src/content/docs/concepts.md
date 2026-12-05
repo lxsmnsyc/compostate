@@ -3,31 +3,27 @@ title: Concepts
 description: Atoms, effects, derived values, batching, cleanups, error boundaries and contexts.
 ---
 
-## Signals and Atoms
+## Signals and atoms
 
-Signals and atoms are the main source of reactivity in `compostate`. They are akin to "subjects" or "observables" in the [Observer pattern](https://en.wikipedia.org/wiki/Observer_pattern). Signals and atoms holds values that can either be read or written.
+Signals and atoms hold values that you can read and write. They are the source of reactivity in compostate.
 
 ```js
 import { signal, atom } from 'compostate';
 
-// with signals
+// With a signal
 const [count, setCount] = signal(0);
-// reading a signal
-console.log('Count', count());
-// writing to a signal
+console.log('Count', count()); // Logs 'Count 0'
 setCount(count() + 100);
 
-// with atoms
-const count = atom(0);
-// reading an atom
-console.log('Count', count());
-// writing to an atom
-count(count() + 100);
+// With an atom
+const total = atom(0);
+console.log('Total', total()); // Logs 'Total 0'
+total(total() + 100);
 ```
 
 ## Effects
 
-Effects are the "observers" of `compostate`. When reading a signal or an atom inside effects, effects will automatically mark those as "dependencies", in which when these dependencies update values, effects will automatically re-evaluate.
+An effect records every signal and atom it reads as a dependency. When a dependency changes, the effect runs again.
 
 ```js
 import { signal, syncEffect } from 'compostate';
@@ -44,7 +40,7 @@ syncEffect(() => {
 setCount(100); // Logs 'Count: 100'
 ```
 
-When effects re-evaluate, it reconstructs the tracked dependencies from scratch, and so conditional dependency can also be done.
+An effect rebuilds its dependencies on every run, so dependencies can be conditional.
 
 ```js
 syncEffect(() => {
@@ -60,7 +56,7 @@ syncEffect(() => {
 });
 ```
 
-One can also use `untrack` to prevent an effect from marking a signal as a dependency
+Use `untrack` to read a value without making it a dependency.
 
 ```js
 import { untrack } from 'compostate';
@@ -71,7 +67,7 @@ syncEffect(() => {
 });
 ```
 
-`syncEffect` runs synchronously with signal updates, but this might be undesirable in some cases. An alternative is `effect` which has its evaluation deferred through time-slicing.
+`syncEffect` reruns synchronously when a dependency changes. `effect` defers every run, including the first, to the idle queue.
 
 ```js
 import { effect, atom } from 'compostate';
@@ -80,28 +76,25 @@ const greeting = atom('Hello');
 const receiver = atom('Alexis');
 
 effect(() => {
-  // Since the evaluation is deferred, this effect will only
-  // log after the synchronous code ends.
+  // The run is deferred, so this logs only after the
+  // synchronous code ends.
   console.log(`${greeting()}, ${receiver()}!`);
 });
 
 greeting('Bonjour');
 receiver('Compostate');
 
-// At the end of this code, this logs 'Bonjour, Compostate!'
+// Once the queue drains, this logs 'Bonjour, Compostate!' once.
 setTimeout(() => {
-  // The effect is now tracking greeting and receiver
-  // however like the code above, changes to the atoms
-  // would not synchronously re-evaluate the effect.
   greeting('Hello');
   receiver('Alexis');
-  // At the end of this callback, it logs 'Hello, Alexis!'
+  // Once the queue drains, this logs 'Hello, Alexis!' once.
 }, 1000);
 ```
 
-## Deriving signals
+## Derived values
 
-Signals and atoms can be composed into derived signals. The basic form of a derived signal uses nothing but a simple function.
+A plain function that reads a signal or an atom is a derived value.
 
 ```js
 const count = atom(0);
@@ -114,7 +107,7 @@ syncEffect(() => {
 count(4); // 16
 ```
 
-Normally this is useful but there arises a problem: a derived signal may return the same value but would still trigger a re-evaluation.
+A plain function reruns its readers even when it returns the same value.
 
 ```js
 const message = atom('Hello');
@@ -127,7 +120,7 @@ syncEffect(() => {
 message('Aloha'); // Logs again with Length: 5
 ```
 
-To fix this problem, `computed` can be used in place of the derived signal.
+`computed` fixes this. It only passes a change on when its result changes.
 
 ```js
 import { computed } from 'compostate';
@@ -147,19 +140,17 @@ message('Bonjour'); // Length: 7
 The effect reruns only when `length()` returns a new number. Typing a letter in place of another changes nothing it reads.
 :::
 
-`computed` keeps track of the previously returned value and compares it with the new one, deciding if it should re-evaluate its dependents.
+`computed` keeps the previous result and compares it with the new one. It reruns its dependents only when the two differ. Pass `isEqual` in the options to change the comparison.
 
 > [!NOTE]
-> `computed` signals are lazy: it only evaluates when read and only if its dependencies has updated.
+> `computed` is lazy. It evaluates when read, and only if a dependency changed.
 
 > [!NOTE]
-> Errors thrown in `computed` are memoized and will be thrown every time it is read until it re-evaluates.
+> A `computed` memoizes an error it throws. Every read throws it again until the value recomputes.
 
 ## Batching updates
 
-Signals are cheap to write with, but synchoronous updates can be expensive. For example, if an effect subscribes to multiple signals, whose values are also updated synchronously, the effect may re-evaluate multiple times which is undesirable. The desired result should be for the effect to wait for all the signals to update, and then re-evaluate so that it only has to do it a single time.
-
-`compostate` provides `batch` to group updates into a single flush.
+An effect that reads several values reruns once for each write. `batch` groups the writes so that the effect reruns once, after the last one.
 
 ```js
 import { syncEffect, atom, batch } from 'compostate';
@@ -177,22 +168,22 @@ receiver('Compostate'); // 'Bonjour, Compostate!'
 
 // With batching
 batch(() => {
-  greeting('Bonjour'); // Update deferred
-  receiver('Compostate'); // Update deferred
-}); // 'Bonjour, Compostate!'
+  greeting('Hello'); // Rerun deferred
+  receiver('Alexis'); // Rerun deferred
+}); // Logs 'Hello, Alexis!' once
 ```
 
 :::demo batching
 Without a batch the effect sees the first write before the second one lands. With one, it runs once with both.
 :::
 
-Do take note that in batching, writes are already applied, only the re-evaluation is deferred.
+Writes inside a batch apply immediately. Only the reruns wait for the end of the batch. `batch` returns the callback's result.
 
-`compostate` also provides `unbatch` in case flushing updates synchronously is desirable.
+`unbatch` opts out of the surrounding batch, so writes inside it rerun effects as they happen.
 
 ## Cleanups
 
-`compostate` provides `onCleanup` which can be called inside tracking calls such as `syncEffect`, `computed`, etc.. Registered cleanup callbacks are evaluated before tracking call are re-evaluated. This is useful when performing side-effects like subscribing to event listeners or making requests.
+`onCleanup` registers a function to run before the surrounding `syncEffect`, `effect` or `computed` reruns. Use it to undo side effects such as event listeners and requests.
 
 ```js
 import { onCleanup } from 'compostate';
@@ -201,14 +192,13 @@ syncEffect(() => {
   const request = makeRequest(someSignal());
 
   onCleanup(() => {
-    // When someSignal changes, make sure to cancel
-    // the current request.
+    // Cancel the request when someSignal changes.
     request.cancel();
   });
 });
 ```
 
-`onCleanup` will also run if `syncEffect` or `effect` are stopped.
+Cleanups also run when you stop a `syncEffect` or `effect`.
 
 ```js
 const stop = syncEffect(() => {
@@ -225,7 +215,7 @@ stop();
 Each run joins a room, and its cleanup leaves it. Stopping the effect runs the last cleanup.
 :::
 
-Tracking calls are cleanup boundaries, and tracking calls are also cleaned up by their parent cleanup boundaries, so if, for example, an effect is declared inside another effect, the nested effect is stopped when the parent effect is also stopped.
+Effects and computations are cleanup boundaries. A boundary also cleans up everything created inside it, so an effect created inside another effect stops when the parent stops or reruns.
 
 ```js
 const stop = syncEffect(() => {
@@ -240,15 +230,11 @@ const stop = syncEffect(() => {
 stop();
 ```
 
-`compostate` also provides `batchCleanup` which is what all tracking calls uses under the hood. `compostate` also provides `unbatchCleanup` if automatic cleanup is undesired.
+`batchCleanup` creates a boundary of your own. It returns a function that runs every cleanup registered inside. `unbatchCleanup` runs a callback outside any boundary, so what it creates is not cleaned up with the parent.
 
 ## Error boundaries
 
-Like any other code, user code in effects and computations may throw an error. Normal `try`-`catch` won't work in `compostate` since by the time a re-evaluation happen, the try block may have already been escaped.
-
-To solve this problem, `compostate` provides `errorBoundary`. It takes the code
-to run and a handler that receives any error thrown by the effects and
-computations created inside it.
+Effects and computations rerun after your code has left a surrounding `try` block, so `try`-`catch` cannot catch their errors. `errorBoundary` takes the code to run and a handler. The handler receives any error thrown by the effects and computations created inside it.
 
 ```js
 import { effect, errorBoundary } from 'compostate';
@@ -271,7 +257,7 @@ inside it. An error thrown directly by its own callback is not caught.
 If the handler itself throws, both the new error and the original error are
 forwarded to the parent `errorBoundary`.
 
-If there's a callback that runs outside or uncaptured by `errorBoundary` (e.g. `setTimeout`) and you want the `errorBoundary` to capture it, you can use `captureError`:
+A callback that runs later, such as a `setTimeout`, is outside the boundary. Use `captureError` to send its errors to the boundary:
 
 ```js
 import { captureError } from 'compostate';
@@ -280,8 +266,6 @@ errorBoundary(
   () => {
     const capture = captureError();
 
-    // Whenever the effect re-evaluation throws
-    // the error boundary will be able to receive it.
     setTimeout(() => {
       try {
         doSomething();
@@ -298,7 +282,7 @@ errorBoundary(
 
 ## Contexts
 
-`compostate` provides a way to inject values through function calls, effects and computations
+Contexts pass values down through function calls and effects without passing arguments.
 
 ```js
 import {
@@ -323,7 +307,11 @@ contextual(() => {
 
   log(); // 'Ohayo Sekai'
 });
+
+log(); // 'Hello World'
 ```
+
+Effects created inside `contextual` see the written value. `computed`, `deferred` and `resource` do not, so read a context outside them and pass the value in.
 
 ## Scheduling
 

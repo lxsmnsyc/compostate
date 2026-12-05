@@ -48,11 +48,11 @@ React and Preact are optional peer dependencies. Install only the one you use.
 
 ## Documentation
 
-- [Concepts](./website/src/content/docs/concepts.md) explains atoms, effects, cleanups, error boundaries and contexts.
-- [Concurrency](./website/src/content/docs/concurrency.md) covers resources, suspense and the `waitFor*` helpers.
-- [API reference](./website/src/content/docs/api.md) lists every export.
-- [React and Preact](./website/src/content/docs/react.md) covers the component bindings.
-- [Custom elements](./website/src/content/docs/custom-elements.md) covers the web component binding.
+- [Concepts](https://compostate.pages.dev/docs/concepts) explains atoms, effects, cleanups, error boundaries and contexts.
+- [Concurrency](https://compostate.pages.dev/docs/concurrency) covers resources, suspense and the `waitFor*` helpers.
+- [API reference](https://compostate.pages.dev/docs/api) lists every export.
+- [React and Preact](https://compostate.pages.dev/docs/react) covers the component bindings.
+- [Custom elements](https://compostate.pages.dev/docs/custom-elements) covers the web component binding.
 
 ## Examples
 

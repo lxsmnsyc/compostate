@@ -7,7 +7,10 @@ description: Use compostate setups as React and Preact components.
 one that matches your renderer.
 
 ```js
+// React
 import { defineComponent, useCompostateSetup } from 'compostate/react';
+
+// Preact
 import { defineComponent, useCompostateSetup } from 'compostate/preact';
 ```
 
@@ -43,7 +46,8 @@ const Counter = defineComponent(() => {
 ```
 
 Props are tracked per key, so a render function that reads only `props.value`
-does not rerun when another prop changes.
+does not rerun when another prop changes. Read props inside the render function.
+The setup function runs untracked.
 
 ```jsx
 const Message = defineComponent(props => () => <h1>Count: {props.value}</h1>);

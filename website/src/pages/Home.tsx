@@ -1,65 +1,67 @@
 import type { JSX } from '@solidjs/web';
-import { createSignal, For } from 'solid-js';
+import { For, onSettled } from 'solid-js';
 import { Tab, TabGroup, TabList, TabPanel } from 'terracotta/tabs';
 import resourceSource from 'virtual:demo-source/resource';
 import showcase from 'virtual:showcase';
+import CopyButton from '../components/CopyButton';
 import Demo from '../components/Demo';
-import {
-  ArrowRightIcon,
-  AtomIcon,
-  BroomIcon,
-  ClockIcon,
-  LayersIcon,
-  PlugIcon,
-  ShieldIcon,
-} from '../components/Icons';
+import { ArrowRightIcon, GithubIcon } from '../components/Icons';
 import PageMeta from '../components/PageMeta';
 import { mount as mountResource } from '../demos/resource';
 import { FIRST_PAGE } from '../lib/docs';
+import { mountTrace } from '../lib/hero-trace';
+import {
+  createInstallCommands,
+  PACKAGE_MANAGERS,
+  syncPackageManagerButtons,
+} from '../lib/package-manager';
+import { placeThumbs } from '../lib/thumb';
+import { REPOSITORY_URL } from '../lib/ui';
 
-const PACKAGE_MANAGERS = [
-  { id: 'npm', command: 'npm install compostate' },
-  { id: 'pnpm', command: 'pnpm add compostate' },
-  { id: 'yarn', command: 'yarn add compostate' },
-  { id: 'bun', command: 'bun add compostate' },
+const DESCRIPTION =
+  'A small fine-grained reactivity library. Atoms, computed values and effects, with bindings for React, Preact and custom elements.';
+
+const INSTALL_COMMANDS = createInstallCommands('compostate');
+
+// Measured on the built package: every export of `compostate`, bundled and
+// minified with rolldown, then gzipped at level 9.
+const FACTS = [
+  { value: '3.2 kB', label: 'Whole core, min + gzip' },
+  { value: '0', label: 'Dependencies' },
+  { value: '3', label: 'Bindings in one package' },
+  { value: 'MIT', label: 'License' },
 ];
 
 const FEATURES = [
   {
-    icon: AtomIcon,
-    title: 'Fine-grained',
-    body: 'Effects track exactly what they read, and rerun only when one of those values changes.',
+    title: 'Fewer reruns',
+    body: 'An effect tracks what it reads, and reruns only when one of those values changes.',
     href: '/docs/concepts#effects',
   },
   {
-    icon: LayersIcon,
-    title: 'Lazy computeds',
-    body: 'A computed runs on its first read, and stops an update when it returns an equal value.',
-    href: '/docs/concepts#deriving-signals',
+    title: 'Updates that stop early',
+    body: 'A computed that returns an equal value stops the update there.',
+    href: '/docs/concepts#derived-values',
   },
   {
-    icon: BroomIcon,
-    title: 'Cleanups that nest',
-    body: 'Every effect is a cleanup boundary. Stop a parent and everything created inside it stops too.',
+    title: 'One rerun per batch',
+    body: 'Write several atoms in a batch, and each effect reruns once.',
+    href: '/docs/concepts#batching-updates',
+  },
+  {
+    title: 'No leaked effects',
+    body: 'Stop a parent effect, and everything created inside it stops too.',
     href: '/docs/concepts#cleanups',
   },
   {
-    icon: ClockIcon,
-    title: 'Async built in',
-    body: 'Resources, suspense boundaries and the waitFor helpers handle promises without another library.',
+    title: 'Async without glue',
+    body: 'Resources, suspense and the waitFor helpers handle promises in the graph.',
     href: '/docs/concurrency',
   },
   {
-    icon: ShieldIcon,
-    title: 'Error boundaries',
-    body: 'Catch errors from effects that rerun long after the code that created them returned.',
+    title: 'Errors you can catch',
+    body: 'Error boundaries catch throws from effects that rerun long after setup.',
     href: '/docs/concepts#error-boundaries',
-  },
-  {
-    icon: PlugIcon,
-    title: 'One package',
-    body: 'React, Preact and custom element bindings ship as subpath exports and share one reactive graph.',
-    href: '/docs/react',
   },
 ];
 
@@ -87,61 +89,157 @@ const ENTRY_POINTS = [
 ];
 
 function InstallCommand(): JSX.Element {
-  const [copied, setCopied] = createSignal<string>();
-
-  function copy(id: string, command: string): void {
-    void navigator.clipboard.writeText(command).then(() => {
-      setCopied(id);
-      setTimeout(() => {
-        setCopied(undefined);
-      }, 1500);
-    });
-  }
-
   return (
-    <TabGroup<string> class="install" horizontal={true} defaultValue="npm">
-      <TabList class="install-tabs" aria-label="Package manager">
+    <div class="install">
+      <span
+        class="pills"
+        data-thumb=""
+        role="group"
+        aria-label="Package manager"
+      >
         <For each={PACKAGE_MANAGERS}>
           {manager => (
-            <Tab class="install-tab" value={manager.id}>
-              {manager.id}
-            </Tab>
-          )}
-        </For>
-      </TabList>
-      <For each={PACKAGE_MANAGERS}>
-        {manager => (
-          <TabPanel class="install-panel" value={manager.id}>
-            <code>
-              <span class="prompt">$</span> {manager.command}
-            </code>
             <button
               type="button"
-              class="copy-button"
-              onClick={() => {
-                copy(manager.id, manager.command);
-              }}
+              class="pill"
+              data-pm-option={manager}
+              aria-pressed={manager === 'npm' ? 'true' : 'false'}
             >
-              {copied() === manager.id ? 'Copied' : 'Copy'}
+              {manager}
             </button>
-          </TabPanel>
+          )}
+        </For>
+      </span>
+      <For each={PACKAGE_MANAGERS}>
+        {manager => (
+          <div class="install-line" data-pm-command={manager}>
+            <code>{INSTALL_COMMANDS[manager]}</code>
+            <CopyButton text={INSTALL_COMMANDS[manager]} />
+          </div>
         )}
       </For>
-    </TabGroup>
+    </div>
+  );
+}
+
+/** One effect line of the hero trace, with its run count and last value. */
+function TraceEffect(props: { id: string; reads: JSX.Element }): JSX.Element {
+  return (
+    <div class="trace-line" data-line={props.id}>
+      <code>
+        <span class="function">syncEffect</span>
+        <span class="punctuation">{'(() => '}</span>
+        <span class="function">log</span>
+        <span class="punctuation">(</span>
+        {props.reads}
+        <span class="punctuation">))</span>
+      </code>
+      <span class="trace-value" />
+      <span class="trace-runs" />
+    </div>
+  );
+}
+
+function call(name: string): JSX.Element {
+  return (
+    <>
+      <span class="function">{name}</span>
+      <span class="punctuation">()</span>
+    </>
+  );
+}
+
+/**
+ * The hero visual: real atoms and effects. Each button writes, and each line
+ * shows how often its code ran.
+ */
+function Trace(): JSX.Element {
+  let root: HTMLDivElement | undefined;
+
+  onSettled(() => (root ? mountTrace(root) : undefined));
+
+  return (
+    <div
+      class="stage"
+      ref={element => {
+        root = element;
+      }}
+    >
+      <div class="trace twinkleplop">
+        <div class="trace-line">
+          <code>
+            <span class="keyword">const</span> a ={' '}
+            <span class="function">atom</span>
+            <span class="punctuation">(</span>
+            <span class="number">1</span>
+            <span class="punctuation">)</span>
+          </code>
+        </div>
+        <div class="trace-line">
+          <code>
+            <span class="keyword">const</span> b ={' '}
+            <span class="function">atom</span>
+            <span class="punctuation">(</span>
+            <span class="number">1</span>
+            <span class="punctuation">)</span>
+          </code>
+        </div>
+        <div class="trace-line" data-line="sum">
+          <code>
+            <span class="keyword">const</span> sum ={' '}
+            <span class="function">computed</span>
+            <span class="punctuation">{'(() => '}</span>
+            {call('a')} <span class="operator">+</span> {call('b')}
+            <span class="punctuation">)</span>
+          </code>
+          <span class="trace-value" />
+          <span class="trace-runs" />
+        </div>
+        <TraceEffect id="logA" reads={call('a')} />
+        <TraceEffect id="logB" reads={call('b')} />
+        <TraceEffect id="logSum" reads={call('sum')} />
+      </div>
+      <div class="trace-actions" role="group" aria-label="Write">
+        <button type="button" class="button" data-size="sm" data-write="a">
+          <code>a(a() + 1)</code>
+        </button>
+        <button type="button" class="button" data-size="sm" data-write="b">
+          <code>b(b() + 1)</code>
+        </button>
+        <button type="button" class="button" data-size="sm" data-write="both">
+          <code>batch(both)</code>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SectionHead(props: { id: string; title: string }): JSX.Element {
+  return (
+    <header class="section-head">
+      <h2 class="row-title" id={props.id}>
+        {props.title}
+      </h2>
+    </header>
   );
 }
 
 function Showcase(): JSX.Element {
   return (
     <TabGroup<string>
-      class="showcase"
+      class="tile showcase"
       horizontal={true}
       defaultValue={showcase[0].id}
+      onChange={() => {
+        requestAnimationFrame(() => {
+          placeThumbs();
+        });
+      }}
     >
-      <TabList class="showcase-tabs" aria-label="Example">
+      <TabList class="pills" data-thumb="" aria-label="Example">
         <For each={showcase}>
           {example => (
-            <Tab class="showcase-tab" value={example.id}>
+            <Tab class="pill" value={example.id}>
               {example.label}
             </Tab>
           )}
@@ -163,100 +261,100 @@ function Showcase(): JSX.Element {
 }
 
 export default function Home(): JSX.Element {
+  onSettled(() => {
+    syncPackageManagerButtons();
+    placeThumbs();
+  });
+
   return (
     <div class="home">
-      <PageMeta description="A small fine-grained reactivity library. Atoms, computed values and effects, with bindings for React, Preact and custom elements." />
+      <PageMeta description={DESCRIPTION} />
 
-      <section class="hero">
-        <div class="hero-glow" aria-hidden="true" />
-        <p class="hero-badge">
-          Bindings for <strong>React</strong>, <strong>Preact</strong> and{' '}
-          <strong>custom elements</strong>
-        </p>
-        <h1 class="hero-title">
-          State that knows <span class="gradient-text">what reads it.</span>
-        </h1>
-        <p class="hero-lead">
-          compostate is a small reactive core built on atoms, computed values
-          and effects. Write a value, and only the code that read it runs again.
-        </p>
-        <div class="hero-actions">
-          <a class="button button-primary" href={FIRST_PAGE.href}>
-            Get started <ArrowRightIcon />
-          </a>
-          <a class="button button-secondary" href="/docs/api">
-            API reference
-          </a>
-        </div>
-        <InstallCommand />
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <h2>Run at build time, shown as it ran</h2>
-          <p>
-            The console output below came from running each example against
-            compostate when this page was built.
+      <section class="tile hero" data-tone="ink" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title">
+            Write a value. Only its <em>readers</em> run.
+          </h1>
+          <p class="hero-tagline">
+            compostate is a small reactive core of atoms, computed values and
+            effects, with bindings for React, Preact and custom elements.
           </p>
+          <div class="hero-actions">
+            <a class="button" data-variant="primary" href={FIRST_PAGE.href}>
+              Get started <ArrowRightIcon class="icon-arrow" />
+            </a>
+            <a
+              class="button"
+              data-variant="quiet"
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GithubIcon /> GitHub
+            </a>
+          </div>
+          <InstallCommand />
         </div>
-        <Showcase />
+        <Trace />
       </section>
 
-      <section class="section">
-        <div class="section-heading">
-          <h2>Async values, no extra library</h2>
-          <p>
-            A resource is a computed backed by a promise. Change the user and it
-            fetches again, and the effect reading it sees each state.
-          </p>
-        </div>
-        <Demo title="Resource" code={resourceSource} mount={mountResource} />
-      </section>
+      <dl class="facts">
+        <For each={FACTS}>
+          {fact => (
+            <div class="fact">
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          )}
+        </For>
+      </dl>
 
-      <section class="section">
-        <div class="feature-grid">
-          <For each={FEATURES}>
-            {feature => (
-              <a class="feature-card" href={feature.href}>
-                <span class="feature-icon">
-                  <feature.icon />
-                </span>
-                <h3>{feature.title}</h3>
-                <p>{feature.body}</p>
+      <SectionHead id="async" title="Async values, no extra library" />
+      <Demo title="Resource" code={resourceSource} mount={mountResource} />
+
+      <SectionHead id="examples" title="Each example ran at build time" />
+      <Showcase />
+
+      <SectionHead id="features" title="What you get" />
+      <ul class="features">
+        <For each={FEATURES}>
+          {feature => (
+            <li class="feature">
+              <a href={feature.href}>
+                <h3 class="feature-title">{feature.title}</h3>
+                <p class="feature-text">{feature.body}</p>
               </a>
-            )}
-          </For>
-        </div>
-      </section>
+            </li>
+          )}
+        </For>
+      </ul>
 
-      <section class="section">
-        <div class="section-heading">
-          <h2>One install, every binding</h2>
-          <p>
-            React and Preact are optional peer dependencies. Install only the
-            one you use.
-          </p>
-        </div>
-        <div class="entry-grid">
-          <For each={ENTRY_POINTS}>
-            {entry => (
-              <a class="entry-card" href={entry.href}>
-                <code>{entry.name}</code>
-                <p>{entry.body}</p>
+      <SectionHead id="bindings" title="One install, every binding" />
+      <ul class="features entries">
+        <For each={ENTRY_POINTS}>
+          {entry => (
+            <li class="feature">
+              <a href={entry.href}>
+                <code class="entry-name">{entry.name}</code>
+                <p class="feature-text">{entry.body}</p>
               </a>
-            )}
-          </For>
-        </div>
-      </section>
+            </li>
+          )}
+        </For>
+      </ul>
 
-      <section class="section cta">
-        <h2>Write a value. Watch only what read it run.</h2>
-        <p>Start with the quick start, or read how the pieces fit together.</p>
+      <section class="tile cta" data-tone="ink" aria-labelledby="cta-title">
+        <div class="cta-copy">
+          <h2 class="cta-title" id="cta-title">
+            Write a value. Watch only what read it run.
+          </h2>
+          <InstallCommand />
+        </div>
         <div class="hero-actions">
-          <a class="button button-primary" href="/docs/quick-start">
-            Quick start <ArrowRightIcon />
+          <a class="button" data-variant="primary" href="/docs/quick-start">
+            Quick start <ArrowRightIcon class="icon-arrow" />
           </a>
-          <a class="button button-secondary" href="/docs/concepts">
+          <a class="button" data-variant="quiet" href="/docs/concepts">
             Concepts
           </a>
         </div>

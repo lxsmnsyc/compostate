@@ -1,6 +1,8 @@
 import type { JSX } from '@solidjs/web';
 import { createSignal, onSettled, Show } from 'solid-js';
 import { Tab, TabGroup, TabList, TabPanel } from 'terracotta/tabs';
+import { placeThumbs } from '../lib/thumb';
+import CopyButton from './CopyButton';
 import { ResetIcon } from './Icons';
 
 /** Renders a demo into `root` and returns a function that tears it down. */
@@ -27,6 +29,13 @@ export interface DemoProps {
   mount: MountDemo;
 }
 
+/** Returns the plain text of highlighted HTML, for the copy button. */
+function toPlainText(html: string): string {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  return template.content.textContent;
+}
+
 /**
  * A live example and its source. The example runs real compostate, so what it
  * shows is what the library does.
@@ -34,53 +43,63 @@ export interface DemoProps {
 export default function Demo(props: DemoProps): JSX.Element {
   // Bumping the key remounts the example with fresh state.
   const [key, setKey] = createSignal(1);
+  const [source, setSource] = createSignal('');
+
+  onSettled(() => {
+    setSource(toPlainText(props.code));
+  });
 
   return (
-    <figure class="demo">
+    <figure class="live">
       <TabGroup<string>
-        class="demo-tabs"
         horizontal={true}
         defaultValue="preview"
+        onChange={() => {
+          requestAnimationFrame(() => {
+            placeThumbs();
+          });
+        }}
       >
-        <div class="demo-toolbar">
-          <span class="demo-title">{props.title}</span>
-          <TabList class="demo-tablist" aria-label={`${props.title} demo`}>
-            <Tab class="demo-tab" value="preview">
+        <div class="live-bar">
+          <TabList
+            class="pills"
+            data-thumb=""
+            aria-label={`${props.title} demo`}
+          >
+            <Tab class="pill" value="preview">
               Preview
             </Tab>
-            <Tab class="demo-tab" value="code">
+            <Tab class="pill" value="code">
               Code
             </Tab>
           </TabList>
-          <div class="demo-tools">
-            <button
-              type="button"
-              class="demo-tool"
-              title="Start the example over"
-              onClick={() => {
-                setKey(value => value + 1);
-              }}
-            >
-              <ResetIcon />
-              Reset
-            </button>
-            <button type="button" class="demo-tool copy-button" data-copy>
-              Copy
-            </button>
-          </div>
+          <span class="live-title">{props.title}</span>
+          <button
+            type="button"
+            class="icon-button"
+            data-size="sm"
+            aria-label="Start the example over"
+            title="Start the example over"
+            onClick={() => {
+              setKey(value => value + 1);
+            }}
+          >
+            <ResetIcon />
+          </button>
+          <CopyButton text={source()} />
         </div>
-        <TabPanel class="demo-panel demo-preview" value="preview">
+        <TabPanel class="live-output" value="preview">
           <Show when={key()} keyed>
             <Island mount={props.mount} />
           </Show>
         </TabPanel>
-        <TabPanel class="demo-panel demo-code" value="code">
+        <TabPanel class="live-code" value="code">
           {/* Highlighted during the build, so no highlighter ships to the browser. */}
           <div innerHTML={props.code} />
         </TabPanel>
       </TabGroup>
       <Show when={props.caption}>
-        {caption => <figcaption class="demo-caption" innerHTML={caption()} />}
+        {caption => <figcaption class="live-caption" innerHTML={caption()} />}
       </Show>
     </figure>
   );

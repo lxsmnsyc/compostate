@@ -3,17 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
       content="A small fine-grained reactivity library. Atoms, computed values and effects, with bindings for React, Preact and custom elements."
     />
     <title>compostate</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- Sets the color theme before the page paints, so a saved choice does not flash the other theme first. -->
+    <link
+      rel="preload"
+      href="/fonts/bricolage-grotesque.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <!-- Applies the saved theme and package manager before the page paints, so neither flashes. -->
     <script>
       try {
         var theme = localStorage.getItem('theme');
-        if (theme) document.documentElement.dataset.theme = theme;
+        if (theme === 'light' || theme === 'dark')
+          document.documentElement.dataset.theme = theme;
+        var manager = localStorage.getItem('compostate:package-manager');
+        if (['npm', 'pnpm', 'yarn', 'bun'].indexOf(manager) >= 0)
+          document.documentElement.dataset.pm = manager;
       } catch (error) {}
     </script>
   </head>
