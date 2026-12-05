@@ -13,7 +13,7 @@ before any element connects.
 
 ```js
 import { setRenderer } from 'compostate/element';
-import { html, render } from 'lit-html';
+import { render } from 'lit-html';
 
 setRenderer((root, result) => {
   render(result, root);
@@ -42,8 +42,8 @@ define({
 });
 ```
 
-`name` is converted to a valid custom element name, so `CounterButton` and
-`counter-button` both register as `counter-button`.
+`name` is converted to kebab case, so `CounterButton` and `counter-button` both
+register as `counter-button`. A custom element name must contain a hyphen.
 
 You can also pass the setup function on its own. The tag name is then derived
 from the function name.
@@ -69,8 +69,10 @@ define({
 });
 ```
 
-The setup function runs once when the element connects. Only the render function
-reruns when an attribute changes.
+The setup function runs when the element connects. Only the render function
+reruns when an attribute changes, as long as you read `props` inside the render
+function. The setup function is not untracked, so a prop you read there makes
+the whole setup rerun when it changes.
 
 Attributes are strings, so a prop is `undefined` until the attribute is set.
 
@@ -79,12 +81,13 @@ Attributes are strings, so a prop is `undefined` until the attribute is set.
 Call these inside the setup function.
 
 - `onConnected(callback)` runs after the element connects.
-- `onDisconnected(callback)` runs before the element is cleaned up.
+- `onDisconnected(callback)` runs when the element disconnects, before its effects are cleaned up.
 - `onUpdated(callback)` runs after every rerender except the first.
 - `onAdopted(callback)` runs when the element moves to another document.
 
 ```js
 import { define, onConnected, onDisconnected } from 'compostate/element';
+import { html } from 'lit-html';
 
 define({
   name: 'lifecycle-demo',

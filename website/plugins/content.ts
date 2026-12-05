@@ -4,7 +4,11 @@ import { Marked, type Tokens } from 'marked';
 import markedFootnote from 'marked-footnote';
 import type { Plugin, ViteDevServer } from 'vite';
 import { parse as parseYAML } from 'yaml';
-import { codeFrame, escapeHTML, highlight } from './highlight.ts';
+import {
+  createInstallCommands,
+  parseNpmInstall,
+} from '../src/lib/package-manager.ts';
+import { codeFrame, escapeHTML, highlight, installFrame } from './highlight.ts';
 import { renderShowcase } from './showcase.ts';
 
 export interface Heading {
@@ -174,6 +178,14 @@ function createRenderer(file: string, headings: Heading[]): Marked {
       },
       code(token: Tokens.Code) {
         const [lang = 'text', ...rest] = (token.lang ?? '').split(WHITESPACE);
+        // A one-line `npm install` gets a package manager picker.
+        const installArgs =
+          lang === 'bash' || lang === 'sh'
+            ? parseNpmInstall(token.text)
+            : undefined;
+        if (installArgs) {
+          return installFrame(createInstallCommands(installArgs));
+        }
         const title = CODE_TITLE.exec(rest.join(' '))?.[1];
         return codeFrame(
           highlight(token.text, lang),

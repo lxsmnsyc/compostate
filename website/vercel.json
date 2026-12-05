@@ -7,5 +7,16 @@
     "deploymentEnabled": { "**": false, "main": true }
   },
   "ignoreCommand": "if git cat-file -e \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}^{commit}\" 2>/dev/null; then git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- :/website :/packages :/package.json :/pnpm-lock.yaml :/pnpm-workspace.yaml; else exit 1; fi",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://compostate.pages.dev/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://compostate.pages.dev/:path*",
+      "permanent": true
+    }
+  ]
 }

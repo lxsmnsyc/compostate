@@ -1,13 +1,11 @@
 import type { JSX } from '@solidjs/web';
 
-interface IconProps {
-  class?: string;
-}
+type IconProps = { class?: string };
 
 function Icon(props: IconProps & { children: JSX.Element }): JSX.Element {
   return (
     <svg
-      class={props.class ? `icon ${props.class}` : 'icon'}
+      class={['icon', props.class]}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -21,56 +19,44 @@ function Icon(props: IconProps & { children: JSX.Element }): JSX.Element {
   );
 }
 
-/** A sprout: one stem, two leaves. */
+/** The compostate mark: a sprout, one stem and two leaves, in a rounded square. */
 export function LogoMark(props: IconProps): JSX.Element {
   return (
     <svg
-      class={props.class ? `logo-mark ${props.class}` : 'logo-mark'}
+      class={['logo-mark', props.class]}
       viewBox="0 0 32 32"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="logo-gradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#84cc16" />
-          <stop offset="1" stop-color="#16a34a" />
-        </linearGradient>
-      </defs>
-      <rect width="32" height="32" rx="8" fill="url(#logo-gradient)" />
+      <rect
+        x="1"
+        y="1"
+        width="30"
+        height="30"
+        rx="8"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
       <path
         d="M16 25v-9"
-        stroke="#fff"
+        fill="none"
+        stroke="currentColor"
         stroke-width="2.4"
         stroke-linecap="round"
       />
       <path
         d="M16 16c0-4.4-3-7-7.5-7 0 4.4 3 7 7.5 7zM16 18.5c0-3.6 2.5-6 6.5-6 0 3.6-2.5 6-6.5 6z"
-        fill="#fff"
+        fill="currentColor"
       />
     </svg>
-  );
-}
-
-export function ArrowRightIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </Icon>
-  );
-}
-
-export function ArrowLeftIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M19 12H5M11 6l-6 6 6 6" />
-    </Icon>
   );
 }
 
 export function SearchIcon(props: IconProps): JSX.Element {
   return (
     <Icon class={props.class}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
     </Icon>
   );
 }
@@ -78,7 +64,7 @@ export function SearchIcon(props: IconProps): JSX.Element {
 export function MenuIcon(props: IconProps): JSX.Element {
   return (
     <Icon class={props.class}>
-      <path d="M4 7h16M4 12h16M4 17h16" />
+      <path d="M4 6h16M4 12h16M4 18h16" />
     </Icon>
   );
 }
@@ -86,7 +72,143 @@ export function MenuIcon(props: IconProps): JSX.Element {
 export function CloseIcon(props: IconProps): JSX.Element {
   return (
     <Icon class={props.class}>
-      <path d="M6 6l12 12M18 6 6 18" />
+      <path d="M18 6 6 18M6 6l12 12" />
+    </Icon>
+  );
+}
+
+export function ArrowRightIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M5 12h14M12 5l7 7-7 7" />
+    </Icon>
+  );
+}
+
+export function ChevronRightIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="m9 18 6-6-6-6" />
+    </Icon>
+  );
+}
+
+export function ArrowLeftIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M19 12H5M12 19l-7-7 7-7" />
+    </Icon>
+  );
+}
+
+export function GithubIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </Icon>
+  );
+}
+
+export function FileIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8" />
+    </Icon>
+  );
+}
+
+export function HashIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+    </Icon>
+  );
+}
+
+export function PlayIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M6 3v18l14-9Z" />
+    </Icon>
+  );
+}
+
+export function ShareIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </Icon>
+  );
+}
+
+export function ReturnIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M9 10l-5 5 5 5" />
+      <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+    </Icon>
+  );
+}
+
+export function UpDownIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16" />
+    </Icon>
+  );
+}
+
+export function CopyIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <rect width="14" height="14" x="8" y="8" rx="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+    </Icon>
+  );
+}
+
+export function CheckIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M20 6 9 17l-5-5" />
+    </Icon>
+  );
+}
+
+export function CircleXIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m15 9-6 6M9 9l6 6" />
+    </Icon>
+  );
+}
+
+export function CircleAlertIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v4M12 16h.01" />
+    </Icon>
+  );
+}
+
+export function LoaderIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class ? `spin ${props.class}` : 'spin'}>
+      <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+    </Icon>
+  );
+}
+
+export function ResetIcon(props: IconProps): JSX.Element {
+  return (
+    <Icon class={props.class}>
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
     </Icon>
   );
 }
@@ -95,7 +217,7 @@ export function SunIcon(props: IconProps): JSX.Element {
   return (
     <Icon class={props.class}>
       <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
     </Icon>
   );
 }
@@ -103,63 +225,7 @@ export function SunIcon(props: IconProps): JSX.Element {
 export function MoonIcon(props: IconProps): JSX.Element {
   return (
     <Icon class={props.class}>
-      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-    </Icon>
-  );
-}
-
-export function GitHubIcon(props: IconProps): JSX.Element {
-  return (
-    <svg
-      class={props.class ? `icon ${props.class}` : 'icon'}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z" />
-    </svg>
-  );
-}
-
-export function EditIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M4 20h4L19 9l-4-4L4 16z" />
-      <path d="m13.5 6.5 4 4" />
-    </Icon>
-  );
-}
-
-export function FileIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M14 3H6v18h12V7z" />
-      <path d="M14 3v4h4" />
-    </Icon>
-  );
-}
-
-export function HashIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" />
-    </Icon>
-  );
-}
-
-export function ReturnIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M20 5v7H5M9 8l-4 4 4 4" />
-    </Icon>
-  );
-}
-
-export function ResetIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M4 12a8 8 0 1 0 2.3-5.7" />
-      <path d="M4 4v4h4" />
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </Icon>
   );
 }
@@ -217,14 +283,6 @@ export function PlugIcon(props: IconProps): JSX.Element {
       <path d="M9 3v5M15 3v5" />
       <path d="M6 8h12v3a6 6 0 0 1-12 0z" />
       <path d="M12 17v4" />
-    </Icon>
-  );
-}
-
-export function PlayIcon(props: IconProps): JSX.Element {
-  return (
-    <Icon class={props.class}>
-      <path d="M7 5v14l12-7z" />
     </Icon>
   );
 }
