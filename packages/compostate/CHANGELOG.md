@@ -1,5 +1,11 @@
 # compostate
 
+## 1.0.2
+
+### Patch Changes
+
+- f71d07b: The documentation moved to https://compostate.pages.dev. The README and the package homepage now link to it. Links to the Vercel site redirect there.
+
 ## 1.0.1
 
 ### Patch Changes
