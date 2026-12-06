@@ -1967,7 +1967,7 @@ select.field-input {
 .not-found p {
   margin: 0;
   color: var(--on-ink-muted);
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .not-found p.not-found-code {
@@ -1992,8 +1992,8 @@ select.field-input {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
-  gap: 48px;
-  padding: 56px 48px;
+  gap: 40px;
+  padding: 40px;
   border-radius: var(--radius-lg);
   background: var(--ink);
   color: var(--on-ink);
@@ -2001,14 +2001,14 @@ select.field-input {
 
 .hero-copy {
   display: grid;
-  gap: 24px;
+  gap: 20px;
   justify-items: start;
   min-width: 0;
 }
 
 .hero-title {
   margin: 0;
-  font-size: clamp(3.25rem, 8.4vw, 7.75rem);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.05em;
@@ -2042,14 +2042,14 @@ select.field-input {
 @media (max-width: 70rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding: 40px 28px;
+    gap: 28px;
+    padding: 32px 28px;
   }
 }
 
 @media (max-width: 48rem) {
   .hero {
-    padding: 32px 20px;
+    padding: 28px 20px;
   }
 }
 

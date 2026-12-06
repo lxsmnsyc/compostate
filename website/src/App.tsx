@@ -10,7 +10,8 @@ import { placeThumbs, watchThumbs } from './lib/thumb';
 import Router from './router';
 import './styles.css';
 
-export default function App(): JSX.Element {
+/** `url` is the page to render on the server. The client reads the location. */
+export default function App(props: { url?: string }): JSX.Element {
   onSettled(() => {
     document.addEventListener('click', onCopyClick);
     document.addEventListener('click', onPackageManagerClick);
@@ -24,7 +25,7 @@ export default function App(): JSX.Element {
   });
 
   return (
-    <Router>
+    <Router url={props.url}>
       {props => (
         <>
           <a class="skip" href="#main">

@@ -36,7 +36,7 @@ cd packages/compostate && npx vitest run
 ## Website
 
 - The site follows the Banig design system (`../banig` next to this checkout) with the `green` accent preset. Tokens live between `tokens:start` and `tokens:end` in `website/src/styles.css`. Write styles against tokens only; a raw hex value outside that block is a bug.
-- The site deploys to Cloudflare Pages at https://compostate.pages.dev. The build settings live in the Cloudflare dashboard: build command `pnpm --filter compostate build && pnpm --filter compostate-website build`, output `website/dist`. `website/public/_headers` sets the cache headers. Pages serves `index.html` for unknown paths, so the client router handles them.
+- The site deploys to Cloudflare Pages at https://compostate.pages.dev. The build settings live in the Cloudflare dashboard: build command `pnpm --filter compostate build && pnpm --filter compostate-website build`, output `website/dist`. `website/public/_headers` sets the cache headers. `vite build` prerenders every page (`website/plugins/prerender.ts` renders `src/entry-server.tsx`): `index.html`, `docs/<slug>.html` and `404.html`, which Pages serves for unknown paths. The client hydrates the prerendered markup. Components run on the server during the build, so browser APIs belong in `onSettled` or event handlers. Add a route to `PATHS` in `src/entry-server.tsx` when it is not a doc.
 - The Vercel project (`website/vercel.json`) only redirects every path to https://compostate.pages.dev.
 
 ## Pull requests and releases
