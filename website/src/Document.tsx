@@ -3,7 +3,9 @@ import { RESTORE_PACKAGE_MANAGER_SCRIPT } from './lib/package-manager';
 import { RESTORE_THEME_SCRIPT } from './lib/theme';
 
 /** The HTML document around every page. Each page sets its own title and meta tags. */
-export default function Document(props: { children?: JSX.Element }): JSX.Element {
+export default function Document(props: {
+  children?: JSX.Element;
+}): JSX.Element {
   return (
     <html lang="en">
       <head>
@@ -19,7 +21,9 @@ export default function Document(props: { children?: JSX.Element }): JSX.Element
           crossorigin="anonymous"
         />
         {/* Applies the saved theme and package manager before the page paints, so neither flashes. */}
-        <script innerHTML={RESTORE_THEME_SCRIPT + RESTORE_PACKAGE_MANAGER_SCRIPT} />
+        <script
+          innerHTML={RESTORE_THEME_SCRIPT + RESTORE_PACKAGE_MANAGER_SCRIPT}
+        />
         <HydrationScript />
       </head>
       <body>{props.children}</body>

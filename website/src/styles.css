@@ -1967,7 +1967,7 @@ select.field-input {
 .not-found p {
   margin: 0;
   color: var(--on-ink-muted);
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .not-found p.not-found-code {
@@ -2028,7 +2028,7 @@ select.field-input {
   margin: 0;
   max-width: 46rem;
   color: var(--on-ink-muted);
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.45;
 }
 
