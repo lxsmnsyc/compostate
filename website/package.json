@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.ts",
     "serve": "vite preview",
     "type-check": "tsc --noEmit"
   },
@@ -30,6 +30,6 @@
     "yaml": "^2.9.1"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   }
 }

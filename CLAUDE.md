@@ -36,7 +36,8 @@ cd packages/compostate && npx vitest run
 ## Website
 
 - The site follows the Banig design system (`../banig` next to this checkout) with the `green` accent preset. Tokens live between `tokens:start` and `tokens:end` in `website/src/styles.css`. Write styles against tokens only; a raw hex value outside that block is a bug.
-- The site deploys to Cloudflare Pages at https://compostate.pages.dev. The build settings live in the Cloudflare dashboard: build command `pnpm --filter compostate build && pnpm --filter compostate-website build`, output `website/dist`. `website/public/_headers` sets the cache headers. Pages serves `index.html` for unknown paths, so the client router handles them.
+- The site deploys to Cloudflare Pages at https://compostate.pages.dev. The build settings live in the Cloudflare dashboard: build command `pnpm --filter compostate build && pnpm --filter compostate-website build`, output `website/dist/client`, environment variable `NODE_VERSION=24` (the prerender script is TypeScript that Node runs directly). `website/public/_headers` sets the cache headers.
+- Pages are server-rendered with Solid's start mode (`src/Document.tsx` around `src/App.tsx`) and hydrated in the browser. `vite build` writes the client to `dist/client` and the server handler to `dist/server`, then `website/scripts/prerender.ts` renders `index.html`, `docs/<slug>.html` and `404.html` into `dist/client`. Pages serves `docs/<slug>.html` at `/docs/<slug>` and `404.html` for unknown paths. Code that runs during render must be SSR-safe: browser APIs belong in `onSettled` or event handlers, and the first client render must match the server's. Add a path to `listPages` in the prerender script for a page that is not a doc.
 - The Vercel project (`website/vercel.json`) only redirects every path to https://compostate.pages.dev.
 
 ## Pull requests and releases
